@@ -52,8 +52,15 @@ def read_rows(session, report):
 
 def channel_rows(session, plan):
     for row in electrical(session, plan):
-        yield (row["output"], row["delay"], round(row["delay_ms"], 4), row["polarity"],
-               "、".join(f"{a}–{b}" for a, b in row["bands"]) or "静音",
+        budget = row.get("delay_budget")
+        if budget is None:
+            existing, total, scope = "—", "—", "未登记"
+        else:
+            existing = budget["existing"]
+            total = f'{row["total_delay"]} / {budget["total_limit"]}'
+            scope = "已含在测量中" if budget["in_measurement"] else "未计入测量，整链试听补入"
+        yield (row["output"], row["delay"], round(row["delay_ms"], 4), existing, total, scope,
+               row["polarity"], "、".join(f"{a}–{b}" for a, b in row["bands"]) or "静音",
                "、".join(map(str, row["enabled"])) or "无")
 
 
@@ -69,7 +76,8 @@ def evaluation_sheet(session, plan, revision, released, report, notes):
     summary = report_summary(report)
     intro = (f"<p>测量 {label(sid)} · 修订 {revision} · {status} · {session['rate']} Hz。</p>"
              f"<p>核对 {summary['count']} 个席位探针，其中 {len(summary['outliers'])} 个超限。</p>")
-    body = grid(("端子", "新增样本", "新增 ms", "极性", "启用区间 Hz", "实际开通的探针"), channel_rows(session, plan))
+    body = grid(("端子", "新增样本", "新增 ms", "既有样本", "总延时 / 上限", "旧延时口径",
+                 "极性", "启用区间 Hz", "实际开通的探针"), channel_rows(session, plan))
     coverage = grid(("席位", "频率 Hz", "实际幅值", "参考幅值", "误差", "容限", "结论"), read_rows(session, report))
     log = grid(("序号", "UTC 时间", "类别", "席位", "频率 Hz", "记录者", "说明", "状态"), note_rows(notes))
     return sheet(f"{sid} · 校音交接第 {revision} 稿", intro + "<h2>端子设置</h2>" + body +
@@ -116,9 +124,14 @@ def measurement_sheet(session, view):
     stats = view["counts"]
     note = (f"<p>{label(session['id'])} · {view['rate']} Hz · {len(view['seats'])} 席 · "
             f"{len(view['outputs'])} 端子。全部 {stats['cells']} 对中有 {stats['silent']} 对没有非零实测脉冲。</p>")
+    probes = ((row["hz"], row["cycles"], row["frames"], round(row["ms"], 4), row["level"]) for row in view["probes"])
     rows = ((item["seat"], item["output"], item["taps"], item["first"],
              item["last"], round(item["energy"], 6), item["peak"]) for item in view["matrix"])
-    probes = ((row["hz"], row["cycles"], row["frames"], round(row["ms"], 4), row["level"]) for row in view["probes"])
+    budgets = ((row["output"], row["existing"], row["total_limit"],
+                "已含在测量响应中" if row["in_measurement"] else "未计入测量，整链试听补入")
+               for row in session["delay_budget"])
     return sheet(f"{session['id']} · 采集验收单", note + "<h2>探针长度</h2>" +
                  grid(("频率 Hz", "周期", "样本", "时间 ms", "播放电平"), probes) +
+                 "<h2>机架既有延时登记</h2>" +
+                 grid(("端子", "既有延时样本", "总延时上限", "旧延时口径"), budgets) +
                  "<h2>席位与端子实测</h2>" + grid(("席位", "端子", "脉冲数", "最早样本", "最后样本", "平方和", "带符号峰值"), rows))

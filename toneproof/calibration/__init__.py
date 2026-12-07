@@ -4,17 +4,25 @@ from toneproof.acoustics import phasor
 from toneproof.measurement import Invalid, identifier, integer, items, keyed, record
 
 
-def read_plan(raw, outputs, rate):
+def read_plan(raw, outputs, rate, budgets=None):
     record(raw, "channels", "calibration")
+    limits = {row["output"]: row for row in budgets or []}
     channels = []
     for channel in items(raw["channels"], len(outputs), "calibration channels"):
         record(channel, "output delay polarity bands", "channel")
         polarity = integer(channel["polarity"], -1, 1, "polarity")
         if polarity == 0:
             raise Invalid("polarity must be +1 or -1")
+        output = identifier(channel["output"])
+        delay = integer(channel["delay"], 0, rate // 4, "added delay samples")
+        budget = limits.get(output)
+        if budget is not None and delay + budget["existing"] > budget["total_limit"]:
+            raise Invalid(
+                f"added delay {delay} plus existing delay {budget['existing']} exceeds the "
+                f"total limit {budget['total_limit']} on output {output}"
+            )
         channels.append({
-            "output": identifier(channel["output"]),
-            "delay": integer(channel["delay"], 0, rate // 4, "added delay samples"),
+            "output": output, "delay": delay,
             "polarity": polarity,
             "bands": read_bands(channel["bands"], rate),
         })

@@ -70,7 +70,8 @@ class Handler(BaseHTTPRequestHandler):
         if path.endswith("/revisions"):
             if method == "GET":
                 return self.send_json(200, {"revisions": self.server.store.revisions(sid)})
-            plan = read_plan(self.read_json(), session["outputs"], session["rate"])
+            plan = read_plan(self.read_json(), session["outputs"], session["rate"],
+                            session["delay_budget"])
             number = self.server.store.add_revision(sid, plan)
             return self.send_json(201, {"revision": number})
         if method == "GET":

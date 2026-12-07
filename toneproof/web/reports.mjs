@@ -51,12 +51,17 @@ export async function reportDesk(root, context) {
   const summary = box(metric('整体判定', model.report.pass ? '全部达标' : '仍有超限'),
     metric('核对点数', model.summary.count), metric('超限点数', count));
   const info = box(labelled('席位', seat), labelled('探针', hz), labelled('点表筛选', filter));
-  const rows = model.channels.map(row => [row.output, row.polarity, row.delay, digits(row.delay_ms, 4),
-    row.enabled.join('、') || '静音', row.off.join('、') || '无']);
+  const rows = model.channels.map(row => {
+    const budget = row.delay_budget;
+    const ledger = budget ? budget.existing + ' / ' + budget.total_limit : '—';
+    const scope = budget ? (budget.in_measurement ? '已含测量' : '整链补入') : '未登记';
+    return [row.output, row.polarity, row.delay, digits(row.delay_ms, 4), ledger,
+            budget ? row.total_delay : '—', scope, row.enabled.join('、') || '静音', row.off.join('、') || '无'];
+  });
   root.replaceChildren(card('第 ' + context.revision + ' 稿核对', summary,
     box(release, showListen, files), message), card('席位达标矩阵', targets, info, full),
-    card('相干叠加复平面', itemDetails, polar), card('逐路实际配置',
-      table(['端子', '极性', '新增样本', '延时 ms', '开通 Hz', '静音 Hz'], rows)));
+    card('相干叠加复平面', itemDetails, polar), card('逐路实际配置（正式表只下发新增样本）',
+      table(['端子', '极性', '新增样本', '延时 ms', '既有 / 上限', '总延时', '旧延时口径', '开通 Hz', '静音 Hz'], rows)));
   if (count) {
     seat.value = model.summary.outliers[0].seat;
     hz.value = model.summary.outliers[0].hz;

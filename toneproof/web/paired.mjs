@@ -54,8 +54,13 @@ export function pairedListening(context, root) {
   let mode;
   let bounded;
   let resumeAt = 0;
+  const unmeasured = context.session.delay_budget?.filter(row => !row.in_measurement && row.existing > 0) ?? [];
+  const scopeNote = unmeasured.length
+    ? el('p', '实际音按整条链模拟：' + unmeasured.map(row => `${row.output} 补入 ${row.existing} 个既有样本`).join('；') +
+        '。已含在测量响应中的旧延时不会重复补偿，参考音不受影响。')
+    : el('p', '实际音与参考音使用同一 PCM 标尺；没有需要额外补入的未测量旧延时。');
   const section = card('实际与参考的同时刻对照', box(labelled('对照席位', seat), labelled('播放区间', probe)),
-    controls, note, switcher, data, audioA, audioR);
+    scopeNote, controls, note, switcher, data, audioA, audioR);
   audioA.hidden = audioR.hidden = true;
   controls.append(box(buttonA, buttonR, pause, timer));
   function setDisabled(condition) {

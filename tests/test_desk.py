@@ -35,7 +35,9 @@ class DeskTest(unittest.TestCase):
         comparison = self.request("GET", path + "/paired?seat=front&hz=250", 200)
         self.assertEqual(comparison["from"], 0)
         self.assertEqual(len(comparison["layers"]["actual"]), len(comparison["layers"]["reference"]))
-        self.assertGreater(comparison["probes"][0]["correlation"], .999)
+        # The full-chain actual folds in right's unmeasured existing delay, so
+        # it stays strongly aligned with the reference without matching it.
+        self.assertGreater(comparison["probes"][0]["correlation"], .9)
         meter = self.request("GET", path + "/meter?seat=front&mode=actual&hz=500&bins=60", 200)
         self.assertEqual(len(meter["columns"]), 60)
         self.assertEqual(meter["probes"][0]["hz"], 250)

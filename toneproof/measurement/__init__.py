@@ -68,11 +68,12 @@ def read_probes(raw, rate):
 
 
 def read_session(raw):
-    record(raw, "id rate outputs probes seats", "measurement")
+    record(raw, "id rate outputs probes seats delay_budget", "measurement")
     sid = identifier(raw["id"])
     rate = integer(raw["rate"], 8000, 48000, "sample rate")
     outputs = read_outputs(raw["outputs"])
     probes = read_probes(raw["probes"], rate)
+    budgets = read_delay_budgets(raw["delay_budget"], outputs, rate)
     seats = []
     for seat in items(raw["seats"], 16, "seats"):
         record(seat, "id responses reference", "seat")
@@ -82,7 +83,37 @@ def read_session(raw):
             "reference": read_reference(seat["reference"], [p["hz"] for p in probes], rate),
         })
     keyed(seats, "id", "seat ID")
-    return {"id": sid, "rate": rate, "outputs": outputs, "probes": probes, "seats": seats}
+    return {"id": sid, "rate": rate, "outputs": outputs, "probes": probes,
+            "seats": seats, "delay_budget": budgets}
+
+
+def read_delay_budgets(raw, outputs, rate):
+    """Per-output existing device delay and total delay ceiling.
+
+    ``existing`` is the delay already present on the rack output before this
+    calibration. ``in_measurement`` says whether that existing delay is already
+    part of the measured impulse responses; when it is not, full-chain
+    audition adds it once, while the formal table still carries only the newly
+    added samples.
+    """
+    if not isinstance(raw, list) or len(raw) > len(outputs):
+        raise Invalid("delay budget needs at most one entry per physical output")
+    budgets = []
+    for row in raw:
+        record(row, "output existing total_limit in_measurement", "delay budget")
+        output = identifier(row["output"])
+        if output not in outputs:
+            raise Invalid("delay budget references an unknown physical output")
+        if not isinstance(row["in_measurement"], bool):
+            raise Invalid("in_measurement must be true or false")
+        existing = integer(row["existing"], 0, rate // 2, "existing device delay samples")
+        total_limit = integer(row["total_limit"], 0, rate // 2, "total delay limit samples")
+        if existing > total_limit:
+            raise Invalid("existing device delay cannot exceed the total delay limit")
+        budgets.append({"output": output, "existing": existing,
+                        "total_limit": total_limit, "in_measurement": row["in_measurement"]})
+    rows = keyed(budgets, "output", "delay budget output")
+    return [rows[output] for output in outputs if output in rows]
 
 
 def read_responses(raw, outputs, rate):

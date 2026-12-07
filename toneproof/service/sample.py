@@ -15,7 +15,8 @@ def seed_data():
         return load_json((SOURCE / (name + ".json")).read_bytes(), name)
 
     session = read_session(named("session"))
-    drafts = [read_plan(named(name), session["outputs"], session["rate"]) for name in ("draft", "corrected")]
+    drafts = [read_plan(named(name), session["outputs"], session["rate"], session["delay_budget"])
+              for name in ("draft", "corrected")]
     return session, drafts
 
 

@@ -23,6 +23,26 @@
       "level": 0.35
     }
   ],
+  "delay_budget": [
+    {
+      "output": "left",
+      "existing": 6,
+      "total_limit": 10,
+      "in_measurement": true
+    },
+    {
+      "output": "right",
+      "existing": 4,
+      "total_limit": 12,
+      "in_measurement": false
+    },
+    {
+      "output": "fill",
+      "existing": 0,
+      "total_limit": 8,
+      "in_measurement": true
+    }
+  ],
   "seats": [
     {
       "id": "front",
