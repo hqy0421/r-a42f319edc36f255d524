@@ -1,0 +1,37 @@
+{
+  "channels": [
+    {
+      "output": "left",
+      "delay": 4,
+      "polarity": 1,
+      "bands": [
+        [
+          250,
+          1000
+        ]
+      ]
+    },
+    {
+      "output": "right",
+      "delay": 8,
+      "polarity": 1,
+      "bands": [
+        [
+          250,
+          500
+        ]
+      ]
+    },
+    {
+      "output": "fill",
+      "delay": 0,
+      "polarity": 1,
+      "bands": [
+        [
+          1000,
+          1000
+        ]
+      ]
+    }
+  ]
+}

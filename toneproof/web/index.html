@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ToneProof · 剧场校音台</title>
+  <link rel="stylesheet" href="/console.css">
+  <script type="module" src="/desk/app.mjs"></script>
+</head>
+<body>
+  <header class="desk-head">
+    <a href="/" class="brand">Tone<span>Proof</span></a>
+    <div class="desk-title">
+      <h1>剧场校音台</h1>
+      <p id="active-summary"></p>
+    </div>
+    <div class="transport">
+      <label>当前测量 <select id="session"></select></label>
+      <label>修订稿 <select id="revision"></select></label>
+    </div>
+  </header>
+  <main>
+    <aside aria-label="测量与操作">
+      <h2>测量档案</h2>
+      <button id="load-sample" type="button">打开合成场</button>
+      <label class="import">导入采集 JSON <input id="import" type="file" accept="application/json,.json"></label>
+      <dl id="details"></dl>
+      <div id="releases"></div>
+    </aside>
+    <div class="stage">
+      <nav id="navigation" aria-label="工作台"></nav>
+      <p role="status" aria-live="polite" id="alert"></p>
+      <section id="workspace" tabindex="-1" aria-label="当前工作区"></section>
+    </div>
+  </main>
+</body>
+</html>

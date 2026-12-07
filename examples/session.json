@@ -1,0 +1,144 @@
+{
+  "id": "blackbox",
+  "rate": 8000,
+  "outputs": [
+    "left",
+    "right",
+    "fill"
+  ],
+  "probes": [
+    {
+      "hz": 250,
+      "cycles": 50,
+      "level": 0.35
+    },
+    {
+      "hz": 500,
+      "cycles": 100,
+      "level": 0.35
+    },
+    {
+      "hz": 1000,
+      "cycles": 200,
+      "level": 0.35
+    }
+  ],
+  "seats": [
+    {
+      "id": "front",
+      "responses": [
+        {
+          "output": "left",
+          "taps": [
+            {
+              "at": 8,
+              "gain": 0.65
+            }
+          ]
+        },
+        {
+          "output": "right",
+          "taps": [
+            {
+              "at": 4,
+              "gain": -0.55
+            },
+            {
+              "at": 36,
+              "gain": -0.05
+            }
+          ]
+        },
+        {
+          "output": "fill",
+          "taps": [
+            {
+              "at": 12,
+              "gain": 0.45
+            }
+          ]
+        }
+      ],
+      "reference": [
+        {
+          "hz": 250,
+          "at": 12,
+          "gain": 1.25,
+          "tolerance": 0.035
+        },
+        {
+          "hz": 500,
+          "at": 12,
+          "gain": 1.25,
+          "tolerance": 0.035
+        },
+        {
+          "hz": 1000,
+          "at": 12,
+          "gain": 1.1,
+          "tolerance": 0.035
+        }
+      ]
+    },
+    {
+      "id": "side",
+      "responses": [
+        {
+          "output": "left",
+          "taps": [
+            {
+              "at": 8,
+              "gain": 0.4
+            }
+          ]
+        },
+        {
+          "output": "right",
+          "taps": [
+            {
+              "at": 4,
+              "gain": -0.32
+            },
+            {
+              "at": 36,
+              "gain": -0.08
+            }
+          ]
+        },
+        {
+          "output": "fill",
+          "taps": [
+            {
+              "at": 12,
+              "gain": 0.7
+            },
+            {
+              "at": 20,
+              "gain": 0.12
+            }
+          ]
+        }
+      ],
+      "reference": [
+        {
+          "hz": 250,
+          "at": 12,
+          "gain": 0.8,
+          "tolerance": 0.035
+        },
+        {
+          "hz": 500,
+          "at": 12,
+          "gain": 0.8,
+          "tolerance": 0.035
+        },
+        {
+          "hz": 1000,
+          "at": 12,
+          "gain": 1.22,
+          "tolerance": 0.035
+        }
+      ]
+    }
+  ]
+}
